@@ -1,0 +1,13 @@
+{
+  "hubcolor.buttons": "Button Color",
+  "hubcolor.width": "Line Width",
+  "hubcolor.box": "ESP Color",
+  "hubcolor.tracers": "Tracers",
+  "hubcolor.tracer": "Tracer Color",
+  "hubcolor.tracer_tip": "Draw lines from the center of the screen to the center of each box",
+  "hubcolor.reset": "Reset Settings",
+  "hubcolor.reset_color": "Reset Color",
+  "hubcolor.vanilla": "Restore Default",
+  "hubcolor.preview": "Preview",
+  "hubcolor.default": "Default"
+}

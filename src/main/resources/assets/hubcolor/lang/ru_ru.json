@@ -1,0 +1,13 @@
+{
+  "hubcolor.buttons": "Цвет кнопок",
+  "hubcolor.width": "Толщина линий",
+  "hubcolor.box": "Цвет рамок",
+  "hubcolor.tracers": "Трассеры",
+  "hubcolor.tracer": "Цвет трассеров",
+  "hubcolor.tracer_tip": "Линии от центра экрана до центра каждой рамки",
+  "hubcolor.reset": "Сбросить ESP",
+  "hubcolor.reset_color": "Сбросить цвет",
+  "hubcolor.vanilla": "Вернуть стандарт",
+  "hubcolor.preview": "Предпросмотр",
+  "hubcolor.default": "Стандарт"
+}
