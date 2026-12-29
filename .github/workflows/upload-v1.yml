@@ -1,0 +1,32 @@
+name: Attach verified Hub Color 1.0.0 files to the draft release
+on:
+  push:
+    branches: ['черновик']
+    paths: ['.github/workflows/upload-v1.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    if: github.repository == 'karel1n/Hub-Color'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the exact tested packages and verify their hashes
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --depth=1 https://github.com/karel1n/Hub-Color.git bb4a79e3e406718be853e085b164b980f98c011a
+          git checkout FETCH_HEAD -- packages/v1.0.0
+          cd packages/v1.0.0
+          sha256sum --check SHA256SUMS
+      - name: Upload to the unpublished v1.0.0 draft only
+        working-directory: packages/v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: karel1n/Hub-Color
+        run: |
+          set -euo pipefail
+          test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v1.0.0 hubcolor-1.0.0.jar Hub-Color-1.0.0-source.zip Hub-Color-1.0.0-checks.zip Hub-Color.bundle SHA256SUMS
