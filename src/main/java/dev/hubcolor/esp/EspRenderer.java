@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,13 +58,15 @@ public final class EspRenderer {
         var ticks = level.tickRateManager();
         var boxes = new ArrayList<AABB>();
         for (var entity : level.entitiesForRendering()) {
-            if (!(entity instanceof Mob mob) || !mob.isAlive() || mob.isRemoved()) continue;
-            float t = mob.tickCount == 0 ? 1f
-                    : context.tickCounter().getGameTimeDeltaPartialTick(!ticks.isEntityFrozen(mob));
-            boxes.add(BoxGeometry.relative(mob.getBoundingBox(), camera, mob.position(),
-                    mob.xOld, mob.yOld, mob.zOld, t));
+            boolean otherPlayer = entity instanceof Player player && !player.isLocalPlayer();
+            if (!(entity instanceof Mob) && !otherPlayer) continue;
+            if (!entity.isAlive() || entity.isRemoved()) continue;
+            float t = entity.tickCount == 0 ? 1f
+                    : context.tickCounter().getGameTimeDeltaPartialTick(!ticks.isEntityFrozen(entity));
+            boxes.add(BoxGeometry.relative(entity.getBoundingBox(), camera, entity.position(),
+                    entity.xOld, entity.yOld, entity.zOld, t));
         }
-        // Only value data crosses into the draw phase. No mobs or worlds are retained.
+        // Only value data crosses into the draw phase. No entities or worlds are retained.
         context.worldState().setData(FRAME, new Frame(boxes, 0xFF000000 | settings.boxColor(),
                 settings.lineWidth(), settings.tracers(), 0xFF000000 | settings.tracerColor()));
     }
