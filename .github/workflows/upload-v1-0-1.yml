@@ -1,0 +1,31 @@
+name: Attach the verified Hub Color 1.0.1 JAR to its draft
+on:
+  push:
+    branches: ['черновик']
+    paths: ['.github/workflows/upload-v1-0-1.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    if: github.repository == 'karel1n/Hub-Color'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify the exact JAR tested in Minecraft
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --depth=1 https://github.com/karel1n/Hub-Color.git "$GITHUB_SHA"
+          git show FETCH_HEAD:packages/v1.0.1/hubcolor-1.0.1.jar > hubcolor-1.0.1.jar
+          echo '2e70d087b23a335540919d30fc0037ee7532070c03750137455d62a6783b548a  hubcolor-1.0.1.jar' | sha256sum --check
+      - name: Attach to the v1.0.1 draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: karel1n/Hub-Color
+        run: |
+          set -euo pipefail
+          gh api repos/karel1n/Hub-Color/releases/502820947 | jq -e '
+            .draft and .tag_name == "v1.0.1" and .target_commitish == "75e588830c7fd4c9b8711945a541bb499877069c"'
+          gh release upload v1.0.1 hubcolor-1.0.1.jar
