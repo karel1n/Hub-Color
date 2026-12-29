@@ -1,7 +1,7 @@
 package dev.hubcolor.mixin;
 
 import dev.hubcolor.HubColorClient;
-import dev.hubcolor.config.Colors;
+import dev.hubcolor.gui.ButtonColorRenderer;
 import dev.hubcolor.config.Settings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -18,14 +18,7 @@ abstract class ButtonTintMixin {
         int rgb = HubColorClient.SETTINGS.buttonColor();
         if (rgb == Settings.VANILLA) return original;
         AbstractButton button = (AbstractButton) (Object) this;
-        if (!button.isActive()) {
-            rgb = Colors.mix(rgb, 0x888C96, 65);
-        } else if (button.isHovered() && Minecraft.getInstance().mouseHandler.isLeftPressed()) {
-            rgb = Colors.mix(rgb, 0x12141A, 35);
-        } else if (button.isHoveredOrFocused()) {
-            rgb = Colors.mix(rgb, 0xFFFFFF, 24);
-        }
-        // Keep a minimum visible bevel even for black.
-        return (original & 0xFF000000) | Colors.mix(rgb, 0xFFFFFF, 9);
+        return ButtonColorRenderer.tint(original, rgb, button.isActive(), button.isHoveredOrFocused(),
+                button.isHovered() && Minecraft.getInstance().mouseHandler.isLeftPressed());
     }
 }

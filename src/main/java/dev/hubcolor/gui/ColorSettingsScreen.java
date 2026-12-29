@@ -7,7 +7,9 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -35,6 +37,8 @@ public final class ColorSettingsScreen extends PanelScreen {
         int color() { return read.getAsInt(); }
     }
 
+    private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
+    private static final Identifier HOVER = Identifier.withDefaultNamespace("widget/button_highlighted");
     private static final int[] PALETTE = {
             0xFF515C, 0xFF913C, 0xFFDA45, 0xA6EC46, 0x00FF00, 0x35E4AD,
             0x53DFFF, 0x5395FF, 0x9667FF, 0xF278DF, 0xFFFFFF, 0xA0AEC0,
@@ -115,9 +119,19 @@ public final class ColorSettingsScreen extends PanelScreen {
         g.drawString(font, "B", x + 212, y + 93, 0xFF87B8FF, false);
         int color = target.color();
         boolean vanilla = color == Settings.VANILLA;
-        g.fill(x, y + 136, x + INNER, y + 157, FIELD);
-        g.fill(x + 4, y + 140, x + 38, y + 153, vanilla ? 0xFF888888 : 0xFF000000 | color);
-        g.drawString(font, label("preview"), x + 46, y + 143, TEXT, false);
+        if (target == Target.BUTTONS) {
+            boolean hot = mouseX >= x && mouseX < x + 142 && mouseY >= y + 136 && mouseY < y + 156;
+            int tint = ButtonColorRenderer.tint(-1, color, true, hot, hot && minecraft.mouseHandler.isLeftPressed());
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, hot ? HOVER : BUTTON, x, y + 136, 142, 20, tint);
+            g.drawCenteredString(font, label("preview"), x + 71, y + 142, TEXT);
+        } else {
+            g.drawString(font, label("preview"), x, y + 143, TEXT, false);
+            int center = y + 146;
+            int top = center - SETTINGS.lineWidth() / 2;
+            g.fill(x + 92, top, x + 142, top + SETTINGS.lineWidth(), 0xFF000000 | color);
+        }
+        g.fill(x + 150, y + 136, x + INNER, y + 156, FIELD);
+        g.fill(x + 154, y + 140, x + 178, y + 152, vanilla ? 0xFF888888 : 0xFF000000 | color);
         String code = vanilla ? label("default").getString() : Colors.hex(color);
         g.drawString(font, code, x + INNER - 8 - font.width(code), y + 143, MUTED, false);
         super.render(g, mouseX, mouseY, delta);

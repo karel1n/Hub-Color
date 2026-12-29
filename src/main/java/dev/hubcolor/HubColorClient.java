@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.network.chat.Component;
@@ -24,10 +25,10 @@ public final class HubColorClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (!(screen instanceof OptionsScreen)) return;
+            if (!(screen instanceof OptionsScreen options)) return;
             var buttons = Screens.getButtons(screen);
             if (buttons.stream().noneMatch(OpenColorButton.class::isInstance)) {
-                buttons.add(new OpenColorButton((OptionsScreen) screen));
+                buttons.add(new OpenColorButton(options));
             }
         });
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> ESP.stop(client));
@@ -49,10 +50,10 @@ public final class HubColorClient implements ClientModInitializer {
         @Override public int getX() { return parent.width - getWidth() - 6; }
 
         @Override
-        protected void renderContents(net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float tick) {
+        protected void renderContents(GuiGraphics graphics, int x, int y, float tick) {
             renderDefaultSprite(graphics);
             renderDefaultLabel(graphics.textRendererForWidget(this,
-                    net.minecraft.client.gui.GuiGraphics.HoveredTextEffects.NONE));
+                    GuiGraphics.HoveredTextEffects.NONE));
         }
     }
 }
