@@ -29,6 +29,7 @@ public final class ConfigManager {
             var data = JsonParser.parseReader(reader).getAsJsonObject();
             settings.buttonColor(color(data, "buttonColor", Settings.VANILLA));
             settings.boxColor(color(data, "espColor", Settings.DEFAULT_BOX));
+            settings.playerColor(color(data, "playerColor", Settings.DEFAULT_PLAYER));
             settings.tracerColor(color(data, "tracerColor", Settings.DEFAULT_TRACER));
             JsonElement enabled = data.get("tracers");
             settings.tracers(enabled != null && enabled.isJsonPrimitive()
@@ -57,6 +58,7 @@ public final class ConfigManager {
         data.addProperty("buttonColor", settings.buttonColor() == Settings.VANILLA
                 ? "vanilla" : Colors.hex(settings.buttonColor()));
         data.addProperty("espColor", Colors.hex(settings.boxColor()));
+        data.addProperty("playerColor", Colors.hex(settings.playerColor()));
         data.addProperty("lineWidth", settings.lineWidth());
         data.addProperty("tracerColor", Colors.hex(settings.tracerColor()));
         data.addProperty("tracers", settings.tracers());

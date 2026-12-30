@@ -3,6 +3,7 @@ package dev.hubcolor.gui;
 import dev.hubcolor.config.Colors;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 import static dev.hubcolor.HubColorClient.SETTINGS;
@@ -16,15 +17,22 @@ public final class EspSettingsScreen extends PanelScreen {
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(new WidthSlider(x + 134, y + 44));
-        colorButton(Target.BOX, y + 73);
-        Action toggle = addRenderableWidget(new Action(x + 134, y + 104, 126,
+        addRenderableWidget(new WidthSlider(x + 134, y + 41));
+        colorButton(Target.BOX, y + 65);
+        colorButton(Target.PLAYER, y + 90);
+        Action swap = addRenderableWidget(new Action(x + 106, y + 78, 22,
+                Component.literal("↕"), false, () -> {
+                    SETTINGS.swapBoxColors();
+                    rebuildWidgets();
+                }, null));
+        swap.setTooltip(Tooltip.create(label("swap_colors")));
+        Action toggle = addRenderableWidget(new Action(x + 134, y + 115, 126,
                 toggleText(), false, () -> {
                     SETTINGS.tracers(!SETTINGS.tracers());
                     rebuildWidgets();
                 }, () -> SETTINGS.tracers() ? ACCENT : 0x586579));
-        toggle.setTooltip(net.minecraft.client.gui.components.Tooltip.create(label("tracer_tip")));
-        colorButton(Target.TRACER, y + 135);
+        toggle.setTooltip(Tooltip.create(label("tracer_tip")));
+        colorButton(Target.TRACER, y + 140);
         footer(label("reset"), () -> {
             SETTINGS.resetEsp();
             rebuildWidgets();
@@ -47,10 +55,11 @@ public final class EspSettingsScreen extends PanelScreen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
-        g.drawString(font, label("width"), x, y + 50, TEXT, false);
-        g.drawString(font, label("box"), x, y + 80, TEXT, false);
-        g.drawString(font, label("tracers"), x, y + 111, TEXT, false);
-        g.drawString(font, label("tracer"), x, y + 142, TEXT, false);
+        g.drawString(font, label("width"), x, y + 47, TEXT, false);
+        g.drawString(font, label("box"), x, y + 72, TEXT, false);
+        g.drawString(font, label("player"), x, y + 97, TEXT, false);
+        g.drawString(font, label("tracers"), x, y + 122, TEXT, false);
+        g.drawString(font, label("tracer"), x, y + 147, TEXT, false);
         super.render(g, mouseX, mouseY, tick);
     }
 
