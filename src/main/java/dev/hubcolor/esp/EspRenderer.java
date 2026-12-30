@@ -39,7 +39,8 @@ public final class EspRenderer {
     private static final RenderType OVERLAY = RenderType.create("hubcolor_overlay",
             RenderSetup.builder(PIPELINE).createRenderSetup());
 
-    private record Frame(List<AABB> boxes, int color, int width, boolean tracers, int tracerColor) {}
+    private record Frame(List<AABB> mobs, List<AABB> players, int mobColor, int playerColor,
+                         int width, boolean tracers, int tracerColor) {}
 
     private final Settings settings;
     private final BooleanSupplier active;
@@ -56,33 +57,41 @@ public final class EspRenderer {
         var level = context.world();
         var camera = context.camera().position();
         var ticks = level.tickRateManager();
-        var boxes = new ArrayList<AABB>();
+        var mobs = new ArrayList<AABB>();
+        var players = new ArrayList<AABB>();
         for (var entity : level.entitiesForRendering()) {
             boolean otherPlayer = entity instanceof Player player && !player.isLocalPlayer();
             if (!(entity instanceof Mob) && !otherPlayer) continue;
             if (!entity.isAlive() || entity.isRemoved()) continue;
             float t = entity.tickCount == 0 ? 1f
                     : context.tickCounter().getGameTimeDeltaPartialTick(!ticks.isEntityFrozen(entity));
+            var boxes = otherPlayer ? players : mobs;
             boxes.add(BoxGeometry.relative(entity.getBoundingBox(), camera, entity.position(),
                     entity.xOld, entity.yOld, entity.zOld, t));
         }
         // Only value data crosses into the draw phase. No entities or worlds are retained.
-        context.worldState().setData(FRAME, new Frame(boxes, 0xFF000000 | settings.boxColor(),
+        context.worldState().setData(FRAME, new Frame(mobs, players,
+                0xFF000000 | settings.boxColor(), 0xFF000000 | settings.playerColor(),
                 settings.lineWidth(), settings.tracers(), 0xFF000000 | settings.tracerColor()));
     }
 
     private void draw(WorldRenderContext context) {
         if (!active.getAsBoolean()) return;
         Frame frame = context.worldState().getData(FRAME);
-        if (frame == null || frame.boxes.isEmpty()) return;
+        if (frame == null || (frame.mobs.isEmpty() && frame.players.isEmpty())) return;
         // END_MAIN precedes the renderer's endBatch(). The game owns the buffers.
         VertexConsumer vertices = context.consumers().getBuffer(OVERLAY);
+        drawBoxes(vertices, frame, frame.mobs, frame.mobColor);
+        drawBoxes(vertices, frame, frame.players, frame.playerColor);
+    }
+
+    private static void drawBoxes(VertexConsumer vertices, Frame frame, List<AABB> boxes, int color) {
         BoxGeometry.Segment edge = (x, y, z, x2, y2, z2) -> {
             float dx = x2 > x ? 1 : 0, dy = y2 > y ? 1 : 0, dz = z2 > z ? 1 : 0;
-            vertices.addVertex(x, y, z).setColor(frame.color).setNormal(dx, dy, dz).setLineWidth(frame.width);
-            vertices.addVertex(x2, y2, z2).setColor(frame.color).setNormal(dx, dy, dz).setLineWidth(frame.width);
+            vertices.addVertex(x, y, z).setColor(color).setNormal(dx, dy, dz).setLineWidth(frame.width);
+            vertices.addVertex(x2, y2, z2).setColor(color).setNormal(dx, dy, dz).setLineWidth(frame.width);
         };
-        for (var box : frame.boxes) {
+        for (var box : boxes) {
             if (frame.tracers) tracer(vertices, box.getCenter(), frame);
             BoxGeometry.edges(box, edge);
         }

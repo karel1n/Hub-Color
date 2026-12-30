@@ -1,7 +1,9 @@
 {
   "hubcolor.buttons": "Button Color",
   "hubcolor.width": "Line Width",
-  "hubcolor.box": "ESP Color",
+  "hubcolor.box": "Mob Color",
+  "hubcolor.player": "Player Color",
+  "hubcolor.swap_colors": "Swap mob and player colors",
   "hubcolor.tracers": "Tracers",
   "hubcolor.tracer": "Tracer Color",
   "hubcolor.tracer_tip": "Draw lines from the center of the screen to the center of each box",

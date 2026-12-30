@@ -20,6 +20,7 @@ public final class ColorSettingsScreen extends PanelScreen {
     public enum Target {
         BUTTONS("buttons", Settings.VANILLA, SETTINGS::buttonColor, SETTINGS::buttonColor),
         BOX("box", Settings.DEFAULT_BOX, SETTINGS::boxColor, SETTINGS::boxColor),
+        PLAYER("player", Settings.DEFAULT_PLAYER, SETTINGS::playerColor, SETTINGS::playerColor),
         TRACER("tracer", Settings.DEFAULT_TRACER, SETTINGS::tracerColor, SETTINGS::tracerColor);
 
         final String key;
